@@ -1,36 +1,55 @@
-data "aws_vpc" "vpc_hefesto" {
+# PC-IAC-011: Data sources para obtener IDs dinámicos de la VPC, subnets, SG y KMS
+# PC-IAC-026: Los IDs se inyectan en locals.tf — NO se hardcodean en terraform.tfvars
+
+##############################################################
+# VPC — principal
+##############################################################
+data "aws_vpc" "principal" {
+  provider = aws.principal
   filter {
     name   = "tag:Name"
     values = ["${var.client}-${var.project}-${var.environment}-vpc"]
   }
 }
 
-data "aws_subnet" "database_subnet_1" {
+##############################################################
+# Subnets de base de datos — principal
+# PC-IAC-003: nomenclatura {client}-{project}-{environment}-subnet-database-*
+##############################################################
+data "aws_subnets" "database_principal" {
+  provider = aws.principal
   filter {
-    name   = "tag:Name"
-    values = ["${var.client}-${var.project}-${var.environment}-subnet-database-subnet-1"] 
+    name   = "vpc-id"
+    values = [data.aws_vpc.principal.id]
+  }
+  filter {
+    name   = "tag:tier"
+    values = ["database"]
   }
 }
 
-data "aws_subnet" "database_subnet_2" {
+##############################################################
+# Security Group RDS — principal
+##############################################################
+data "aws_security_group" "rds_principal" {
+  provider = aws.principal
   filter {
     name   = "tag:Name"
-    values = ["${var.client}-${var.project}-${var.environment}-subnet-database-subnet-2"] 
+    values = ["${var.client}-${var.project}-${var.environment}-sg-rds-${var.service}"]
   }
 }
 
-data "aws_subnet" "private_subnet_1" {
-  filter {
-    name   = "tag:Name"
-    values = ["${var.client}-${var.project}-${var.environment}-subnet-private-subnet-1"] 
-  }
+##############################################################
+# KMS key para cifrado RDS — principal
+##############################################################
+data "aws_kms_alias" "rds_principal" {
+  provider = aws.principal
+  name     = "alias/${var.client}-${var.project}-${var.environment}-kms-rds-${var.service}"
 }
 
-data "aws_subnet" "private_subnet_2" {
-  filter {
-    name   = "tag:Name"
-    values = ["${var.client}-${var.project}-${var.environment}-subnet-private-subnet-2"] 
-  }
+##############################################################
+# Caller identity (para referencias a la cuenta actual)
+##############################################################
+data "aws_caller_identity" "current" {
+  provider = aws.principal
 }
-
-data "aws_caller_identity" "current" {}
