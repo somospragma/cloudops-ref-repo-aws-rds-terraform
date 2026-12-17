@@ -37,6 +37,7 @@ locals {
           copy_tags_to_snapshot     = rds.copy_tags_to_snapshot
           enable_http_endpoint      = rds.enable_http_endpoint
           cluster_parameter         = rds.cluster_parameter
+          instance_parameter        = rds.instance_parameter
           create_global_cluster     = cluster.create_global_cluster
           serverless_deploy         = cluster.serverless_deploy
           # cluster_scaling_configuration solo existe cuando serverless_deploy=true
@@ -73,6 +74,7 @@ locals {
           copy_tags_to_snapshot     = rds.copy_tags_to_snapshot
           enable_http_endpoint      = rds.enable_http_endpoint
           cluster_parameter         = rds.cluster_parameter
+          instance_parameter        = rds.instance_parameter
           create_global_cluster     = cluster.create_global_cluster
           serverless_deploy         = cluster.serverless_deploy
           cluster_scaling_configuration = rds.cluster_scaling_configuration

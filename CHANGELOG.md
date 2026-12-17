@@ -5,6 +5,11 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-16
+### Corregido
+- **BUG CRÍTICO**: el grupo de parámetros de instancia (`aws_db_parameter_group`) se armaba con los parámetros del **cluster** (`cluster_parameter`) y la variable `instance_parameter` se ignoraba. Un parámetro solo válido a nivel de cluster (por ejemplo `rds.force_ssl` en Aurora PostgreSQL) hacía fallar el apply con `InvalidParameterValue: Could not find parameter with name: rds.force_ssl`. Ahora el grupo de instancia usa `instance_parameter.family` y `instance_parameter.parameters`, y solo se crea si esa lista no está vacía.
+### Cambiado
+- Quien repitiera los mismos parámetros en el cluster y en la instancia debe declararlos también en `instance_parameter.parameters`: ya no se copian solos.
 ## [1.0.2] - 2026-07-16
 
 ### Corregido
