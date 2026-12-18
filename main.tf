@@ -115,15 +115,15 @@ resource "aws_rds_cluster_parameter_group" "secondary_parameter" {
 resource "aws_db_parameter_group" "principal_parameter" {
   for_each = {
     for k, v in local.principal_clusters : k => v
-    if length(v.cluster_parameter.parameters) > 0
+    if length(v.instance_parameter.parameters) > 0
   }
 
   provider = aws.principal
   name     = "${local.governance_prefix}-instance-pg-${each.key}-${var.service}"
-  family   = each.value.cluster_parameter.family
+  family   = each.value.instance_parameter.family
 
   dynamic "parameter" {
-    for_each = each.value.cluster_parameter.parameters
+    for_each = each.value.instance_parameter.parameters
     content {
       name         = parameter.value.name
       value        = parameter.value.value
@@ -142,15 +142,15 @@ resource "aws_db_parameter_group" "principal_parameter" {
 resource "aws_db_parameter_group" "secondary_parameter" {
   for_each = {
     for k, v in local.secondary_clusters : k => v
-    if length(v.cluster_parameter.parameters) > 0
+    if length(v.instance_parameter.parameters) > 0
   }
 
   provider = aws.secondary
   name     = "${local.governance_prefix}-instance-pg-${each.key}-${var.service}"
-  family   = each.value.cluster_parameter.family
+  family   = each.value.instance_parameter.family
 
   dynamic "parameter" {
-    for_each = each.value.cluster_parameter.parameters
+    for_each = each.value.instance_parameter.parameters
     content {
       name         = parameter.value.name
       value        = parameter.value.value
